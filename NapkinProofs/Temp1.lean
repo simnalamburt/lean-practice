@@ -11,10 +11,10 @@ example : inv h = h := rfl -- ok
 #check (rfl : my_rec x (inv h) = 1) -- ok
 #check (rfl : inv h = h) -- ok
 #check (rfl : my_rec x (inv h) = my_rec x h) -- ok
-#check (rfl : my_rec x h = 1) -- fail
+#check_failure (rfl : my_rec x h = 1) -- fail
 
 -- failure of SR:
 #check @id (my_rec x h = 1) (@id (my_rec x (inv h) = 1) rfl) -- ok
-#check @id (my_rec x h = 1) (@id (1 = 1) rfl) -- fail
+#check_failure @id (my_rec x h = 1) (@id (1 = 1) rfl) -- fail
 
 -- couldn't reproduced the "fooling tactics into producing type incorrect terms" example
