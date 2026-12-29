@@ -18,7 +18,7 @@ import Mathlib.Data.Nat.Sqrt
 ###### References
 - https://en.wikipedia.org/wiki/Pairing_function#Cantor_pairing_function
 -/
-private def cantor_pair (xy : ℕ × ℕ) : ℕ :=
+def cantor_pair (xy : ℕ × ℕ) : ℕ :=
   match xy with
   | (0, 0) => 0
   | (0, y_minus_1 + 1) => cantor_pair (y_minus_1, 0) + 1 -- (y - 1, 0) 다음은 (0, y)
@@ -34,7 +34,7 @@ decreasing_by
 #guard cantor_pair (2, 3) = 17
 #guard cantor_pair (3, 2) = 18
 
-private def cantor_unpair (z : ℕ) : ℕ × ℕ :=
+def cantor_unpair (z : ℕ) : ℕ × ℕ :=
   match z with
   | 0 => (0, 0)
   | z_minus_1 + 1 =>
@@ -51,7 +51,7 @@ private def cantor_unpair (z : ℕ) : ℕ × ℕ :=
   (0, 4), (1, 3), (2, 2), (3, 1), (4, 0)
 ]
 
-private lemma cantor_pair_unpair (z : ℕ) : cantor_pair (cantor_unpair z) = z := by
+lemma cantor_pair_unpair (z : ℕ) : cantor_pair (cantor_unpair z) = z := by
   induction z with
   | zero => simp [cantor_unpair, cantor_pair]
   | succ n ih =>
@@ -64,7 +64,7 @@ private lemma cantor_pair_unpair (z : ℕ) : cantor_pair (cantor_unpair z) = z :
           have ih' : cantor_pair (x, y + 1) = n := by simpa [hxy] using ih
           simp [cantor_unpair, cantor_pair, hxy, ih']
 
-private lemma cantor_unpair_pair (x y : ℕ) : cantor_unpair (cantor_pair (x, y)) = (x, y) := by
+lemma cantor_unpair_pair (x y : ℕ) : cantor_unpair (cantor_pair (x, y)) = (x, y) := by
   generalize hpairxy : cantor_pair (x, y) = n
   revert x y
   induction n with
@@ -225,7 +225,7 @@ public lemma cantor_fast_pair_unpair (z : ℕ) : cantor_fast_pair (cantor_fast_u
 #guard (Array.range 100).map cantor_unpair = (Array.range 100).map cantor_fast_unpair
 #guard ((Array.range 100).map cantor_unpair).map cantor_pair = Array.range 100
 
-private lemma cantor_pair_eq_cantor_fast_pair (xy : ℕ × ℕ) : cantor_pair xy = cantor_fast_pair xy := by
+lemma cantor_pair_eq_cantor_fast_pair (xy : ℕ × ℕ) : cantor_pair xy = cantor_fast_pair xy := by
   obtain ⟨x, y⟩ := xy
   generalize h : x + y = s
   revert x y
@@ -260,7 +260,7 @@ private lemma cantor_pair_eq_cantor_fast_pair (xy : ℕ × ℕ) : cantor_pair xy
         _ = cantor_fast_pair (m, y + 1) + 1             := by rw [ihx (y + 1) hsum]
         _ = cantor_fast_pair (m + 1, y)                 := by dsimp [cantor_fast_pair]; ac_rfl
 
-private lemma cantor_unpair_eq_cantor_fast_unpair (z : ℕ) : cantor_unpair z = cantor_fast_unpair z := by
+lemma cantor_unpair_eq_cantor_fast_unpair (z : ℕ) : cantor_unpair z = cantor_fast_unpair z := by
   apply cantor_pairing.injective
   simp [cantor_pairing]
   rw [cantor_pair_unpair, cantor_pair_eq_cantor_fast_pair, cantor_fast_pair_unpair]

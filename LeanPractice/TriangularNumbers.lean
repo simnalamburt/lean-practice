@@ -10,17 +10,17 @@ import Mathlib.Algebra.Group.Nat.Even
 ###### References
 - https://en.wikipedia.org/wiki/Triangular_number
 -/
-private def tri (n : ℕ) : ℕ :=
+def tri (n : ℕ) : ℕ :=
   match n with
   | 0 => 0
   | n_minus_1 + 1 => tri n_minus_1 + (n_minus_1 + 1)
 
-private def tri_fast (n : ℕ) : ℕ := (n * (n + 1)) / 2
+def tri_fast (n : ℕ) : ℕ := (n * (n + 1)) / 2
 
 #guard (Array.range 12).map tri = #[0, 1, 3, 6, 10, 15, 21, 28, 36, 45, 55, 66]
 #guard (Array.range 100).map tri = (Array.range 100).map tri_fast
 
-private lemma tri_eq_tri_fast (n : ℕ) : tri n = tri_fast n := by
+lemma tri_eq_tri_fast (n : ℕ) : tri n = tri_fast n := by
   induction n with
   | zero => rfl
   | succ n ih =>

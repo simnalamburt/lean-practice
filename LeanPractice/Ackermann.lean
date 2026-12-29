@@ -3,7 +3,7 @@ module
 /-
 ## Prove termination of Ackermann function
 -/
-private def ackermann (m n : Nat) : Nat :=
+def ackermann (m n : Nat) : Nat :=
   match m, n with
   | 0, n => n + 1
   | m + 1, 0 => ackermann m 1
@@ -14,7 +14,7 @@ private def ackermann (m n : Nat) : Nat :=
 -- automatically prove termination.
 /-- Could not find a decreasing measure. -/
 #guard_msgs (substring := true) in
-private def ackermann0 (m n : Nat) : Nat :=
+def ackermann0 (m n : Nat) : Nat :=
   match m, n with
   | 0, n => n + 1
   | m, 0 => ackermann0 (m - 1) 1

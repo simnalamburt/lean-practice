@@ -11,7 +11,7 @@ import Mathlib.Tactic.Linarith
 These lemmas are all very obvious, so I won't care too much about the
 readability of the proofs.
 -/
-private lemma if_dvd_nz_then_le
+lemma if_dvd_nz_then_le
   {a b : ℕ}
   (h : a ∣ b)
   (hz : b ≠ 0)
@@ -25,7 +25,7 @@ private lemma if_dvd_nz_then_le
     simp
     linarith
 
-private lemma prime_is_coprime_with_smaller_pnats
+lemma prime_is_coprime_with_smaller_pnats
   {z p: ℕ}
   (hz: z < p)
   (hp: p.Prime)
@@ -38,7 +38,7 @@ private lemma prime_is_coprime_with_smaller_pnats
     have := Nat.Prime.coprime_pow_of_not_dvd (m := 1) hp this
     aesop
 
-private def fin_coprime_equiv_fin_nz
+def fin_coprime_equiv_fin_nz
   {p : ℕ}
   [Fact p.Prime]
 : { x : Fin p // x.val.Coprime p } ≃ { x : Fin p // x.val ≠ 0 } where
@@ -51,7 +51,7 @@ private def fin_coprime_equiv_fin_nz
   left_inv x := by aesop
   right_inv x := by aesop
 
-private def zmod_coprime_equiv_fin
+def zmod_coprime_equiv_fin
   {p : ℕ}
   [NeZero p]
 : { x : ZMod p // x.val.Coprime p } ≃ { x : Fin p // x.val.Coprime p } where
@@ -83,13 +83,13 @@ def zmod_coprime_equiv_fin_nz
 : { x : ZMod p // x.val.Coprime p } ≃ { x : Fin p // x.val ≠ 0 } := by
   exact Equiv.trans zmod_coprime_equiv_fin fin_coprime_equiv_fin_nz
 
-private lemma div_gcd_dvd (a b : ℕ) : a / b.gcd a ∣ a := by
+lemma div_gcd_dvd (a b : ℕ) : a / b.gcd a ∣ a := by
   use b.gcd a
   calc
     a = a - a % b.gcd a         := by simp [Nat.mod_eq_zero_of_dvd (Nat.gcd_dvd_right b a)]
     _ = a / b.gcd a * b.gcd a   := by simp [Nat.div_mul_self_eq_mod_sub_self]
 
-private lemma two_dvd_trans_contrapose {a b : ℕ} (h0 : ¬(2 ∣ b)) (h1 : a ∣ b) : ¬(2 ∣ a) := by
+lemma two_dvd_trans_contrapose {a b : ℕ} (h0 : ¬(2 ∣ b)) (h1 : a ∣ b) : ¬(2 ∣ a) := by
   intro h2
   exact h0 (Nat.dvd_trans h2 h1)
 
@@ -100,10 +100,10 @@ theorem rat_odd_denom_add {a b : ℚ} (ha : ¬(2 ∣ a.den)) (hb : ¬(2 ∣ b.de
     simp_all [Rat.add_def, Rat.normalize, div_gcd_dvd (a.den * b.den) (a.num * ↑b.den + b.num * ↑a.den).natAbs]
   exact two_dvd_trans_contrapose hx hy
 
-private lemma nz_le2_is_1or2 {a : ℕ} (hnz : a ≠ 0) (hle : a ≤ 2) : a = 1 ∨ a = 2 :=
+lemma nz_le2_is_1or2 {a : ℕ} (hnz : a ≠ 0) (hle : a ≤ 2) : a = 1 ∨ a = 2 :=
   match a with | 1 | 2 => by decide
 
-private lemma even_iff_abs_even {a : ℤ} : a % 2 = 0 ↔ a.natAbs % 2 = 0 where
+lemma even_iff_abs_even {a : ℤ} : a % 2 = 0 ↔ a.natAbs % 2 = 0 where
   mp h := by
     rw [← Int.dvd_iff_emod_eq_zero, ← Int.dvd_natAbs, Int.dvd_natCast, Nat.dvd_iff_mod_eq_zero] at h
     exact h
@@ -111,7 +111,7 @@ private lemma even_iff_abs_even {a : ℤ} : a % 2 = 0 ↔ a.natAbs % 2 = 0 where
     rw [← Int.dvd_iff_emod_eq_zero, ← Int.dvd_natAbs, Int.dvd_natCast, Nat.dvd_iff_mod_eq_zero]
     exact h
 
-private lemma odd_iff_abs_odd {a : ℤ} : a % 2 = 1 ↔ a.natAbs % 2 = 1 where
+lemma odd_iff_abs_odd {a : ℤ} : a % 2 = 1 ↔ a.natAbs % 2 = 1 where
   mp h := by
     contrapose! h
     simp_all
@@ -123,7 +123,7 @@ private lemma odd_iff_abs_odd {a : ℤ} : a % 2 = 1 ↔ a.natAbs % 2 = 1 where
     rw [← even_iff_abs_even]
     exact h
 
-private lemma odd_iff_coprime2 {a : ℕ} : a % 2 = 1 ↔ a.Coprime 2 where
+lemma odd_iff_coprime2 {a : ℕ} : a % 2 = 1 ↔ a.Coprime 2 where
   mp h := by
     rw [Nat.Coprime, Nat.gcd_comm, Nat.gcd_rec, h]
     decide
@@ -132,7 +132,7 @@ private lemma odd_iff_coprime2 {a : ℕ} : a % 2 = 1 ↔ a.Coprime 2 where
     have := Nat.mod_two_eq_zero_or_one a
     aesop
 
-private lemma odd_mul2_mod4_eq2 {a : ℤ} (h : a % 2 = 1) : (a * 2) % 4 = 2 := by
+lemma odd_mul2_mod4_eq2 {a : ℤ} (h : a % 2 = 1) : (a * 2) % 4 = 2 := by
   rw [Int.emod_eq_iff (by decide)] at h
   have ⟨_, _, h⟩ := h
   have h : 2 ∣ (a - 1) := by simp_all [← @Int.dvd_neg 2 (a - 1)]
@@ -142,18 +142,18 @@ private lemma odd_mul2_mod4_eq2 {a : ℤ} (h : a % 2 = 1) : (a * 2) % 4 = 2 := b
   have h : a * 2 = k * 4 + 2 := by rw [h]; ring
   aesop
 
-private lemma denom2rat_fact {a : ℚ} (h : a.den = 2) : (a.num * 2) % 4 = 2 := by
+lemma denom2rat_fact {a : ℚ} (h : a.den = 2) : (a.num * 2) % 4 = 2 := by
   have h := a.reduced
   have h : ¬(2 ∣ a.num.natAbs) := by have := @odd_iff_coprime2 a.num.natAbs; aesop
   have h : a.num % 2 = 1 := by simp_all [odd_iff_abs_odd]
   exact odd_mul2_mod4_eq2 h
 
-private lemma rat_add
+lemma rat_add
   {a b : ℚ}
 : (a + b).den = a.den * b.den / (a.num * b.den + b.num * a.den).natAbs.gcd (a.den * b.den) := by
   simp [Rat.add_def, Rat.normalize]
 
-private lemma rat1_add_rat2_den {a b : ℚ} (ha : a.den = 1) (hb : b.den = 2) : (a + b).den = 2 := by
+lemma rat1_add_rat2_den {a b : ℚ} (ha : a.den = 1) (hb : b.den = 2) : (a + b).den = 2 := by
   have := b.reduced
   have : b.num.gcd 2 = 1 := by simp_all only; exact this
   have : (a.num * 2 + b.num).gcd 2 = 1 := by aesop

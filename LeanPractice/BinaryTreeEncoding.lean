@@ -21,7 +21,7 @@ def treeToNat : FullBinaryTree → ℕ
     let s := x + y
     x + (s * (s + 1)) / 2 + 1
 
-private lemma unpair_lt_succ (n : ℕ) : (cantor_fast_unpair n).1 + (cantor_fast_unpair n).2 < n + 1 := by
+lemma unpair_lt_succ (n : ℕ) : (cantor_fast_unpair n).1 + (cantor_fast_unpair n).2 < n + 1 := by
   apply Nat.lt_succ_of_le
   nth_rewrite 3 [← cantor_fast_pair_unpair n]
   obtain ⟨x, y⟩ := cantor_fast_unpair n
@@ -30,7 +30,7 @@ private lemma unpair_lt_succ (n : ℕ) : (cantor_fast_unpair n).1 + (cantor_fast
     _ ≤ x + (x + y) * (x + y + 1) / 2 := Nat.le_add_left _ _
     _ = cantor_fast_pair (x, y) := by simp [cantor_fast_pair]
 
-private def natToTree (n : ℕ) : FullBinaryTree :=
+def natToTree (n : ℕ) : FullBinaryTree :=
   match n with
   | 0 => .nil
   | n + 1 =>
