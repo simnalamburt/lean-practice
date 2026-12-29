@@ -7,12 +7,12 @@ public import Mathlib.Algebra.Group.Nat.Even
 public import Mathlib.Tactic.Lemma
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 
-public import NapkinProofs.Obviouslib
+public import NapkinProofs.ArithmeticLemmas
 
 public section
 
 /-
-# Series of unused lemmas
+# Miscellaneous examples
 -/
 example {a : ℕ} : a < 2 ↔ a = 0 ∨ a = 1 :=
   have ltor (h : a < 2) : a = 0 ∨ a = 1 := match a with | 0 | 1 => by decide

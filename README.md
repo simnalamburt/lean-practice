@@ -10,8 +10,8 @@ Lean4 formal proofs of "An Infinitely Large Napkin".
 lake build
 
 # Type-check specific files in CLI
-lake env lean NapkinProofs/Obviouslib.lean
-lake env lean NapkinProofs/Chapter1.lean
+lake env lean NapkinProofs/ArithmeticLemmas.lean
+lake env lean NapkinProofs/ImperativeProgramming.lean
 ```
 
 ### Learn Lean
