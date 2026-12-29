@@ -1,129 +1,11 @@
 module
 
-public import Aesop
-public import Mathlib.Data.Nat.Notation
-public import Mathlib.Data.Rat.Init
-public import Mathlib.Algebra.Group.Nat.Even
-public import Mathlib.Tactic.Lemma
-public import Mathlib.Analysis.InnerProductSpace.PiL2
-
 public import NapkinProofs.ArithmeticLemmas
+public import Mathlib.Algebra.Group.Nat.Even
+public import Mathlib.Data.Nat.Sqrt
+public import Mathlib.Algebra.Order.Floor.Semiring
 
 public section
-
-/-
-# Miscellaneous examples
--/
-example {a : ℕ} : a < 2 ↔ a = 0 ∨ a = 1 :=
-  have ltor (h : a < 2) : a = 0 ∨ a = 1 := match a with | 0 | 1 => by decide
-  have rtol (h : a = 0 ∨ a = 1) : a < 2 := match a with | 0 | 1 => by decide
-  ⟨ltor, rtol⟩
-
-example {a : ℕ} : (2 ∣ a) ∨ ¬(2 ∣ a) := by
-  cases (Nat.mod_two_eq_zero_or_one a) with
-  | inl even => left; exact Nat.dvd_of_mod_eq_zero even
-  | inr odd => aesop
-
-example {a : ℕ} : (a % 2 = 0) ↔ 2 ∣ a :=
-  have ltor : a % 2 = 0 → 2 ∣ a := by
-    intro h
-    apply Nat.dvd_of_mod_eq_zero
-    exact h
-  have rtol : 2 ∣ a → a % 2 = 0 := by
-    intro h
-    apply Nat.mod_eq_zero_of_dvd
-    exact h
-  ⟨ltor, rtol⟩
-
-example {a : ℕ} : (a % 2 = 1) ↔ ¬(2 ∣ a) := by simp
-
-example {a : ℚ} {n : ℤ} (h : a = n) : a.den = 1 ∧ a.num = n := by
-  aesop
-
-example {x y : ℝ} : ‖!₂[x, y]‖ ^ 2 = ‖!₂[x, 0]‖ ^ 2 + ‖!₂[0, y]‖ ^ 2 := by
-  repeat rw [PiLp.norm_sq_eq_of_L2]
-  aesop
-
-
-/-
-## Prove termination of Ackermann function
--/
-private def ackermann (m n : ℕ) : ℕ :=
-  match m, n with
-  | 0, n => n + 1
-  | m + 1, 0 => ackermann m 1
-  | m + 1, n + 1 => ackermann m (ackermann (m + 1) n)
-
--- NOTE: Since for natural numbers 0 - 1 = 0, n - 1 < n is simply not true.
--- Therefore, if you define ackermann function as below, Lean cannot
--- automatically prove termination.
-private partial def ackermann0 (m n : ℕ) : ℕ :=
-  match m, n with
-  | 0, n => n + 1
-  | m, 0 => ackermann0 (m - 1) 1
-  | m, n => ackermann0 (m - 1) (ackermann0 m (n - 1))
-
-
-/-
-## Triangular numbers
-
-###### References
-- https://en.wikipedia.org/wiki/Triangular_number
--/
-private def tri (n : ℕ) : ℕ :=
-  match n with
-  | 0 => 0
-  | n_minus_1 + 1 => tri n_minus_1 + (n_minus_1 + 1)
-
-private def tri_fast (n : ℕ) : ℕ := (n * (n + 1)) / 2
-
-#guard (Array.range 12).map tri = #[0, 1, 3, 6, 10, 15, 21, 28, 36, 45, 55, 66]
-#guard (Array.range 100).map tri = (Array.range 100).map tri_fast
-
-private lemma tri_eq_tri_fast (n : ℕ) : tri n = tri_fast n := by
-  induction n with
-  | zero => rfl
-  | succ n ih =>
-    calc
-      tri (n + 1)
-        = tri n + (n + 1)                       := by rw [tri]
-      _ = tri_fast n + (n + 1)                  := by rw [ih]
-      _ = (n * (n + 1)) / 2 + (n + 1)           := by rw [tri_fast]
-      _ = (n * (n + 1)) / 2 + (n + 1) * 2 / 2   := by rw [Nat.mul_div_cancel (n + 1) (n:= 2) (by decide)]
-      _ = (n * (n + 1) + (n + 1) * 2) / 2       := by rw [nat_div_add_of_dvd (Even.two_dvd (Nat.even_mul_succ_self n)) (Nat.dvd_mul_left 2 _) (by decide)]
-      _ = ((n + 1) * (n + 2)) / 2               := by ring_nf
-      _ = tri_fast (n + 1)                      := by rw [tri_fast]
-
-
-/-
-## Proof that `1` is not accessible w.r.t. `<` on the closed interval [0, 1]
--/
--- Closed interval [0, 1]
-private abbrev I : Type := { x : ℝ // x ∈ Set.Icc (0 : ℝ) 1 }
--- Relation `<` on the closed interval [0, 1]
-private def r (a b : I) : Prop := a.1 < b.1
--- The point `1` in the closed interval [0, 1]
-private def oneI : I := ⟨1, by simp [Set.Icc]⟩
--- Descending chain `n ↦ 1 / 2^n` (always in [0, 1])
-private noncomputable def chain (n : Nat) : I :=
-  ⟨(1 : ℝ) / (2 : ℝ) ^ n, by
-    refine ⟨by positivity, ?_⟩
-    refine (div_le_one (pow_pos (by norm_num : (0 : ℝ) < 2) n)).2 ?_
-    simpa using (one_le_pow₀ (by norm_num : (1 : ℝ) ≤ 2))⟩
--- Proof
-private theorem one_not_accessible : ¬Acc r oneI := by
-  refine (not_acc_iff_exists_descending_chain (r := r) (x := oneI)).2 ?_
-  refine ⟨chain, ?_, ?_⟩
-  · exact Subtype.ext (by simp [chain, oneI])
-  ·
-    intro n
-    change (1 : ℝ) / (2 : ℝ) ^ (n + 1) < (1 : ℝ) / (2 : ℝ) ^ n
-    have hpos : 0 < (2 : ℝ) ^ n := by positivity
-    have hlt : (2 : ℝ) ^ n < (2 : ℝ) ^ (n + 1) := by
-      rw [pow_succ]
-      exact lt_mul_of_one_lt_right hpos (by norm_num : (1 : ℝ) < 2)
-    simpa using (one_div_lt_one_div_of_lt hpos hlt)
-
 
 /-
 ## Cantor pairing function
@@ -220,7 +102,7 @@ def cantor_pairing : ℕ × ℕ ≃ ℕ where
 /-
 ## Closed-form definition of Cantor pairing function
 -/
-private def cantor_fast_pair (xy : ℕ × ℕ) : ℕ :=
+@[expose] def cantor_fast_pair (xy : ℕ × ℕ) : ℕ :=
   let (x, y) := xy
   let s := x + y
   x + (s * (s + 1)) / 2
@@ -228,7 +110,7 @@ private def cantor_fast_pair (xy : ℕ × ℕ) : ℕ :=
 #guard cantor_fast_pair (2, 3) = 17
 #guard cantor_fast_pair (3, 2) = 18
 
-private def cantor_fast_unpair (z : ℕ) : ℕ × ℕ :=
+def cantor_fast_unpair (z : ℕ) : ℕ × ℕ :=
   let w := Nat.floor ((Nat.sqrt (8 * z + 1) - 1) / 2)
   let x := z - (w * (w + 1)) / 2
   (x, w - x)
@@ -241,7 +123,7 @@ private def cantor_fast_unpair (z : ℕ) : ℕ × ℕ :=
   (0, 4), (1, 3), (2, 2), (3, 1), (4, 0)
 ]
 
-private lemma cantor_fast_pair_unpair (z : ℕ) : cantor_fast_pair (cantor_fast_unpair z) = z := by
+lemma cantor_fast_pair_unpair (z : ℕ) : cantor_fast_pair (cantor_fast_unpair z) = z := by
   simp [cantor_fast_unpair, cantor_fast_pair]
   set s : ℕ := Nat.sqrt (8 * z + 1)
   set w : ℕ := (s - 1) / 2
@@ -391,100 +273,5 @@ def cantor_fast_pairing : ℕ × ℕ ≃ ℕ where
   left_inv _ := by
     rw [← cantor_unpair_eq_cantor_fast_unpair, ← cantor_pair_eq_cantor_fast_pair, cantor_unpair_pair]
 
-
-/-
-## Binary trees are bijective to ℕ
--/
-inductive FullBinaryTree where
-  | nil
-  | node (left right: FullBinaryTree)
-
-@[expose] def treeToNat : FullBinaryTree → ℕ
-  | .nil => 0
-  | .node left right =>
-    let x := treeToNat left
-    let y := treeToNat right
-    let s := x + y
-    x + (s * (s + 1)) / 2 + 1
-
-private lemma unpair_lt_succ (n : ℕ) : (cantor_fast_unpair n).1 + (cantor_fast_unpair n).2 < n + 1 := by
-  have nat_le_tri_fast (n : ℕ) : n ≤ tri_fast n := by
-    rw [← tri_eq_tri_fast]
-    induction n with
-    | zero => simp [tri]
-    | succ n _ =>
-        calc
-          n + 1 ≤ tri n + (n + 1) := Nat.le_add_left _ _
-          _ = tri (n + 1) := by rw [tri]
-
-  apply Nat.lt_succ_of_le
-  nth_rewrite 3 [← cantor_fast_pair_unpair n]
-  obtain ⟨x, y⟩ := cantor_fast_unpair n
-  calc
-    x + y ≤ tri_fast (x + y) := nat_le_tri_fast (x + y)
-    _ ≤ x + tri_fast (x + y) := Nat.le_add_left _ _
-    _ = cantor_fast_pair (x, y) := by simp [cantor_fast_pair, tri_fast]
-
-private def natToTree (n : ℕ) : FullBinaryTree :=
-  match n with
-  | 0 => .nil
-  | n + 1 =>
-    let xy := cantor_fast_unpair n
-    .node (natToTree xy.1) (natToTree xy.2)
-termination_by n
-decreasing_by
-  .
-    have := unpair_lt_succ n
-    linarith
-  .
-    have := unpair_lt_succ n
-    linarith
-
-example : FullBinaryTree ≃ ℕ where
-  toFun := treeToNat
-  invFun := natToTree
-  left_inv t := by
-    induction t with
-    | nil =>
-        rw [treeToNat, natToTree.eq_1]
-    | node left right ihLeft ihRight =>
-        have hxy :
-            cantor_fast_unpair (cantor_fast_pair (treeToNat left, treeToNat right)) =
-              (treeToNat left, treeToNat right) := by
-          simpa [cantor_fast_pairing] using
-            (cantor_fast_pairing.left_inv (treeToNat left, treeToNat right))
-        calc
-          natToTree (treeToNat (.node left right))
-              = natToTree (cantor_fast_pair (treeToNat left, treeToNat right) + 1) := by
-                  simp [treeToNat, cantor_fast_pair]
-          _ = .node (natToTree (treeToNat left)) (natToTree (treeToNat right)) := by
-                rw [natToTree.eq_2]
-                simp [hxy]
-          _ = .node left right := by simp [ihLeft, ihRight]
-
-  right_inv n := by
-    induction n using Nat.strongRecOn with
-    | ind n ih =>
-        cases n with
-        | zero =>
-            rw [natToTree.eq_1]
-            rfl
-        | succ n =>
-            rcases hxy : cantor_fast_unpair n with ⟨x, y⟩
-            have : x + y < n + 1 := by simpa [hxy] using unpair_lt_succ n
-            have hx : x < n + 1 := by linarith
-            have hy : y < n + 1 := by linarith
-            have ihx : treeToNat (natToTree x) = x := ih x hx
-            have ihy : treeToNat (natToTree y) = y := ih y hy
-            have hsucc : natToTree (n + 1) = .node (natToTree x) (natToTree y) := by
-              rw [natToTree.eq_2]
-              simp [hxy]
-            have hpair : cantor_fast_pair (x, y) = n := by
-              simpa [hxy] using cantor_fast_pair_unpair n
-            calc
-              treeToNat (natToTree (n + 1))
-                  = treeToNat (.node (natToTree x) (natToTree y)) := by rw [hsucc]
-              _ = cantor_fast_pair (treeToNat (natToTree x), treeToNat (natToTree y)) + 1 := by
-                    simp [treeToNat, cantor_fast_pair]
-              _ = cantor_fast_pair (x, y) + 1 := by simp [ihx, ihy]
-              _ = n + 1 := by simp [hpair]
+lemma cantor_fast_unpair_pair (xy : ℕ × ℕ) : cantor_fast_unpair (cantor_fast_pair xy) = xy :=
+  cantor_fast_pairing.left_inv xy
