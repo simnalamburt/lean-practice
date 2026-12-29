@@ -11,7 +11,8 @@ example : inv h = h := rfl -- ok
 #reduce my_rec x (inv h) -- Acc.rec _ (inv h)
 #reduce my_rec x h -- Acc.rec _ h
 
--- failure of transitivity
+-- Failure of transitivity in the elaborator's definitional equality check.
+-- These #check commands test elaboration, not kernel acceptance.
 #check (rfl : my_rec x (inv h) = 1) -- ok
 #check (rfl : inv h = h) -- ok
 #check (rfl : my_rec x (inv h) = my_rec x h) -- ok
@@ -21,4 +22,14 @@ example : inv h = h := rfl -- ok
 #check_failure @id (my_rec x h = 1) (@id (my_rec x (inv h) = 1) rfl) -- fail
 #check_failure @id (my_rec x h = 1) (@id (1 = 1) rfl) -- fail
 
--- couldn't reproduced the "fooling tactics into producing type incorrect terms" example
+-- On Lean 4.37.1, rfl alone produces a term the kernel rejects.
+-- The first #check above succeeds, but declaring the same proof fails.
+/--
+error: (kernel) declaration type mismatch, '_example' has type
+  ∀ {A : Type} {R : A → A → Prop} (x : A) (h : Acc R x), my_rec x (inv h) = my_rec x (inv h)
+but it is expected to have type
+  ∀ {A : Type} {R : A → A → Prop} (x : A) (h : Acc R x), my_rec x (inv h) = 1
+-/
+#guard_msgs in
+set_option pp.proofs true in
+example : my_rec x (inv h) = 1 := by rfl
