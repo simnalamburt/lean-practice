@@ -24,20 +24,9 @@ private def st_proof_practice {σ} : ST σ Nat := do
   return ← sum.get
 #guard runST @st_proof_practice = 0
 
+-- ST reference primitives are opaque, so these closed examples use compiled evaluation.
 example : runST @st_proof_practice = 0 := by
-  unfold st_proof_practice
-  simp [runST, bind, EStateM.bind]
-  split
-  next x a a_1 heq =>
-    split at heq
-    next x_1 a_2 s heq_1 =>
-      split at heq
-      next x_2 a_3 s_1 heq_2 => sorry
-      next x_2 e s_1 heq_2 => simp_all only [reduceCtorEq]
-    next x_1 e s heq_1 => simp_all only [reduceCtorEq]
-  next x ex a heq =>
-    have fwd : False := nomatch ex
-    simp_all only
+  native_decide
 
 
 -- Proof of e1 always returning 1 is non-trivial
@@ -64,11 +53,4 @@ private def func {σ}  : ST σ Nat := do
 #guard runST @func = 1
 
 example : runST @func = 1 := by
-  unfold func
-  simp [runST, bind, EStateM.bind]
-  split
-  next x a a_1 heq =>
-    sorry
-  next x ex a heq =>
-    have fwd : False := nomatch ex
-    simp_all only
+  native_decide

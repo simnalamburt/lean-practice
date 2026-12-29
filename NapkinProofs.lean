@@ -5,4 +5,4 @@ import NapkinProofs.Unusedlib
 import NapkinProofs.Temp1
 import NapkinProofs.Temp2
 import NapkinProofs.Temp3
--- import NapkinProofs.Temp4 -- WIP
+import NapkinProofs.Temp4
