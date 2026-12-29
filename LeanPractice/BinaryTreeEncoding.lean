@@ -1,7 +1,7 @@
 module
 
-import NapkinProofs.CantorPairing
-import NapkinProofs.TriangularNumbers
+import LeanPractice.CantorPairing
+import LeanPractice.TriangularNumbers
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NthRewrite
 import Mathlib.Logic.Equiv.Defs

@@ -27,7 +27,7 @@ example : inv h = h := rfl -- ok
 -- On Lean 4.37.1, rfl alone produces a term the kernel rejects.
 -- The first #check above succeeds, but declaring the same proof fails.
 /--
-error: (kernel) declaration type mismatch, '_private.NapkinProofs.DefinitionalEquality.0._example' has type
+error: (kernel) declaration type mismatch, '_private.LeanPractice.DefinitionalEquality.0._example' has type
   ∀ {A : Type} {R : A → A → Prop} (x : A) (h : Acc R x), my_rec x (inv h) = my_rec x (inv h)
 but it is expected to have type
   ∀ {A : Type} {R : A → A → Prop} (x : A) (h : Acc R x), my_rec x (inv h) = 1

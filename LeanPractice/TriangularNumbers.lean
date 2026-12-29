@@ -1,6 +1,6 @@
 module
 
-import NapkinProofs.ArithmeticLemmas
+import LeanPractice.ArithmeticLemmas
 import Mathlib.Tactic.Ring
 import Mathlib.Algebra.Group.Nat.Even
 
