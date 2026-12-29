@@ -1,6 +1,5 @@
 module
 
-import LeanPractice.ArithmeticLemmas
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Linarith
 import Mathlib.Algebra.Group.Nat.Even
@@ -193,11 +192,8 @@ public lemma cantor_fast_pair_unpair (z : ℕ) : cantor_fast_pair (cantor_fast_u
       calc
         ((w + 1) * (w + 2)) / 2
             = (w * (w + 1) + (w + 1) * 2) / 2 := by ring_nf
-        _ = (w * (w + 1)) / 2 + ((w + 1) * 2) / 2 := by
-          rw [nat_div_add_of_dvd (Even.two_dvd (Nat.even_mul_succ_self w))
-            (Nat.dvd_mul_left 2 (w + 1)) (by decide)]
         _ = (w * (w + 1)) / 2 + (w + 1) := by
-          rw [Nat.mul_div_cancel (w + 1) (n := 2) (by decide)]
+          rw [Nat.add_mul_div_right _ _ (by decide)]
     simpa [htri_succ_eq] using htri_succ
 
   have hz_le : z ≤ (w * (w + 1)) / 2 + w := by
@@ -246,8 +242,7 @@ lemma cantor_pair_eq_cantor_fast_pair (xy : ℕ × ℕ) : cantor_pair xy = canto
         _ = cantor_fast_pair (n, 0) + 1               := by rw [ih _ _ (Nat.add_zero _)]
         _ = (n + (n * (n + 1)) / 2) + 1               := by simp [cantor_fast_pair]
         _ = n + 1 + n * (n + 1) / 2                   := by ac_rfl
-        _ = (n + 1) * 2 / 2 + n * (n + 1) / 2         := by rw [Nat.mul_div_cancel _ (n := 2) (by decide)]
-        _ = ((n + 1) * 2 + n * (n + 1)) / 2           := by rw [← nat_div_add_of_dvd (c := 2) (Nat.dvd_mul_left 2 _) (Even.two_dvd (Nat.even_mul_succ_self n)) (by decide)]
+        _ = (2 * (n + 1) + n * (n + 1)) / 2           := by rw [Nat.mul_add_div (by decide)]
         _ = ((n + 1) * (n + 2)) / 2                   := by ring_nf
         _ = 0 + (0 + (n + 1)) * (0 + (n + 1) + 1) / 2 := by ac_rfl
         _ = cantor_fast_pair (0, n + 1)               := by rw [cantor_fast_pair]

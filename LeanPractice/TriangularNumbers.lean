@@ -1,8 +1,6 @@
 module
 
-import LeanPractice.ArithmeticLemmas
 import Mathlib.Tactic.Ring
-import Mathlib.Algebra.Group.Nat.Even
 
 /-
 ## Triangular numbers
@@ -29,12 +27,11 @@ lemma tri_eq_tri_fast (n : ℕ) : tri n = tri_fast n := by
         = tri n + (n + 1)                       := by rw [tri]
       _ = tri_fast n + (n + 1)                  := by rw [ih]
       _ = (n * (n + 1)) / 2 + (n + 1)           := by rw [tri_fast]
-      _ = (n * (n + 1)) / 2 + (n + 1) * 2 / 2   := by rw [Nat.mul_div_cancel (n + 1) (n:= 2) (by decide)]
-      _ = (n * (n + 1) + (n + 1) * 2) / 2       := by rw [nat_div_add_of_dvd (Even.two_dvd (Nat.even_mul_succ_self n)) (Nat.dvd_mul_left 2 _) (by decide)]
+      _ = (n * (n + 1) + (n + 1) * 2) / 2       := by rw [Nat.add_mul_div_right _ _ (by decide)]
       _ = ((n + 1) * (n + 2)) / 2               := by ring_nf
       _ = tri_fast (n + 1)                      := by rw [tri_fast]
 
-public theorem nat_le_tri_fast (n : ℕ) : n ≤ n * (n + 1) / 2 := by
+theorem nat_le_tri_fast (n : ℕ) : n ≤ n * (n + 1) / 2 := by
   change n ≤ tri_fast n
   rw [← tri_eq_tri_fast]
   induction n with

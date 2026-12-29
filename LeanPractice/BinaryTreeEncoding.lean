@@ -1,7 +1,6 @@
 module
 
 import LeanPractice.CantorPairing
-import LeanPractice.TriangularNumbers
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NthRewrite
 import Mathlib.Logic.Equiv.Defs
@@ -26,7 +25,9 @@ lemma unpair_lt_succ (n : ℕ) : (cantor_fast_unpair n).1 + (cantor_fast_unpair 
   nth_rewrite 3 [← cantor_fast_pair_unpair n]
   obtain ⟨x, y⟩ := cantor_fast_unpair n
   calc
-    x + y ≤ (x + y) * (x + y + 1) / 2 := nat_le_tri_fast (x + y)
+    x + y ≤ (x + y) * (x + y + 1) / 2 := by
+      rw [Nat.le_div_iff_mul_le (by decide : 0 < 2)]
+      nlinarith [Nat.le_self_pow (by decide : 2 ≠ 0) (x + y)]
     _ ≤ x + (x + y) * (x + y + 1) / 2 := Nat.le_add_left _ _
     _ = cantor_fast_pair (x, y) := by simp [cantor_fast_pair]
 
