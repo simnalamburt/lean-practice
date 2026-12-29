@@ -1,3 +1,5 @@
+-- Reference: https://leanprover-community.github.io/archive/stream/113488-general/topic/What.20is.20the.20subject.20reduction.20debate.3F.html#274338966
+
 variable {A : Type} {R : A → A → Prop} (x : A) (h : Acc R x)
 
 noncomputable def my_rec : ∀ x : A, Acc R x → Nat := @Acc.rec A R (λ _ _ ↦ Nat) (λ _ _ _ ↦ 1)
