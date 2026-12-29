@@ -2,9 +2,11 @@ variable {A : Type} {R : A → A → Prop} (x : A) (h : Acc R x)
 
 noncomputable def my_rec : ∀ x : A, Acc R x → Nat := @Acc.rec A R (λ _ _ ↦ Nat) (λ _ _ _ ↦ 1)
 
+-- The rfl example below needs inv to unfold.
+set_option linter.defProp false in
 def inv {x : A} (h : Acc R x) : Acc R x := Acc.intro x (λ _ h' ↦ Acc.inv h h')
 example : inv h = h := rfl -- ok
-#reduce my_rec x (inv h) -- 1
+#reduce my_rec x (inv h) -- Acc.rec _ (inv h)
 #reduce my_rec x h -- Acc.rec _ h
 
 -- failure of transitivity
@@ -13,8 +15,8 @@ example : inv h = h := rfl -- ok
 #check (rfl : my_rec x (inv h) = my_rec x h) -- ok
 #check_failure (rfl : my_rec x h = 1) -- fail
 
--- failure of SR:
-#check @id (my_rec x h = 1) (@id (my_rec x (inv h) = 1) rfl) -- ok
+-- Lean 4.37.1 rejects both subject reduction examples.
+#check_failure @id (my_rec x h = 1) (@id (my_rec x (inv h) = 1) rfl) -- fail
 #check_failure @id (my_rec x h = 1) (@id (1 = 1) rfl) -- fail
 
 -- couldn't reproduced the "fooling tactics into producing type incorrect terms" example

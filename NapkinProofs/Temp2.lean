@@ -1,5 +1,9 @@
-import Mathlib.SetTheory.ZFC.Basic
-import Mathlib.SetTheory.ZFC.Class
+module
+
+public import Mathlib.SetTheory.ZFC.Basic
+public import Mathlib.SetTheory.ZFC.Class
+
+@[expose] public section
 
 abbrev α.{u} := ZFSet.{u}
 
@@ -54,22 +58,23 @@ theorem infinity : ∃x : α, ∅ ∈ x ∧ ∀y ∈ x, y ∪ {y} ∈ x := by
     rw [succ]
     exact ZFSet.omega_succ
 
--- NOTE: 여기에서 Class 를 사용하지 않고는 증명을 못하겠는데 원래 이런건지 궁금함
-theorem choice : ∀x : α, ∅ ∉ x → ∃f : α, ∀a ∈ x, f ′ a ∈ (a : Class) := by
+-- NOTE: 여기에서 ZFClass 를 사용하지 않고는 증명을 못하겠는데 원래 이런건지 궁금함
+open scoped ZFClass in
+theorem choice : ∀x : α, ∅ ∉ x → ∃f : α, ∀a ∈ x, f ′ a ᶜ∈ a := by
   intro x h
   use ZFSet.choice x
   intro a ha
-  exact ZFSet.choice_mem x h a ha
+  exact ZFSet.choice_cmem x h a ha
 
 theorem regularity : ∀x : α, x ≠ ∅ → ∃y ∈ x, x ∩ y = ∅ := ZFSet.regularity
 
 #print axioms extensionality  -- [propext, Quot.sound]
-#print axioms null_set        -- [propext]
+#print axioms null_set        -- [propext, Quot.sound]
 #print axioms pairing         -- [propext, Quot.sound]
 #print axioms union           -- [propext, Quot.sound]
 #print axioms separation      -- [propext, Quot.sound]
 #print axioms replacement     -- [propext, Quot.sound]
 #print axioms powerset        -- [propext, Quot.sound]
-#print axioms infinity        -- [propext, Classical.choice, Quot.sound]
+#print axioms infinity        -- [propext, Quot.sound]
 #print axioms choice          -- [propext, Classical.choice, Quot.sound]
 #print axioms regularity      -- [propext, Classical.choice, Quot.sound]

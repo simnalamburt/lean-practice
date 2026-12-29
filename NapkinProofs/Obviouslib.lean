@@ -1,9 +1,11 @@
-import Mathlib.Tactic.Ring
-import Mathlib.Data.Nat.Prime.Basic
-import Mathlib.Data.ZMod.Basic
+module
 
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.Linarith
+public import Mathlib.Data.Nat.Prime.Basic
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.Linarith
+
+public section
 
 /-
 # Series of obvious lemmas

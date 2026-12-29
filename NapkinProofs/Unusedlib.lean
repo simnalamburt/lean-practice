@@ -1,12 +1,15 @@
-import Aesop
-import Mathlib.Data.Nat.Notation
-import Mathlib.Data.Rat.Init
-import Mathlib.Algebra.Group.Nat.Even
-import Mathlib.Tactic.Lemma
-import Mathlib.Analysis.InnerProductSpace.PiL2
+module
 
-import NapkinProofs.Obviouslib
+public import Aesop
+public import Mathlib.Data.Nat.Notation
+public import Mathlib.Data.Rat.Init
+public import Mathlib.Algebra.Group.Nat.Even
+public import Mathlib.Tactic.Lemma
+public import Mathlib.Analysis.InnerProductSpace.PiL2
 
+public import NapkinProofs.Obviouslib
+
+public section
 
 /-
 # Series of unused lemmas
@@ -360,7 +363,7 @@ private lemma cantor_pair_eq_cantor_fast_pair (xy : ℕ × ℕ) : cantor_pair xy
         cantor_pair (0, n + 1)
           = cantor_pair (n, 0) + 1                    := by simp [cantor_pair]
         _ = cantor_fast_pair (n, 0) + 1               := by rw [ih _ _ (Nat.add_zero _)]
-        _ = (n + (n * (n + 1)) / 2) + 1               := by rw [cantor_fast_pair]; ac_rfl
+        _ = (n + (n * (n + 1)) / 2) + 1               := by simp [cantor_fast_pair]
         _ = n + 1 + n * (n + 1) / 2                   := by ac_rfl
         _ = (n + 1) * 2 / 2 + n * (n + 1) / 2         := by rw [Nat.mul_div_cancel _ (n := 2) (by decide)]
         _ = ((n + 1) * 2 + n * (n + 1)) / 2           := by rw [← nat_div_add_of_dvd (c := 2) (Nat.dvd_mul_left 2 _) (Even.two_dvd (Nat.even_mul_succ_self n)) (by decide)]
@@ -374,7 +377,7 @@ private lemma cantor_pair_eq_cantor_fast_pair (xy : ℕ × ℕ) : cantor_pair xy
         cantor_pair (m + 1, y)
           = cantor_pair (m, y + 1) + 1                  := by simp [cantor_pair]
         _ = cantor_fast_pair (m, y + 1) + 1             := by rw [ihx (y + 1) hsum]
-        _ = cantor_fast_pair (m + 1, y)                 := by rw [cantor_fast_pair, cantor_fast_pair]; ac_rfl
+        _ = cantor_fast_pair (m + 1, y)                 := by dsimp [cantor_fast_pair]; ac_rfl
 
 private lemma cantor_unpair_eq_cantor_fast_unpair (z : ℕ) : cantor_unpair z = cantor_fast_unpair z := by
   apply cantor_pairing.injective
@@ -392,11 +395,11 @@ def cantor_fast_pairing : ℕ × ℕ ≃ ℕ where
 /-
 ## Binary trees are bijective to ℕ
 -/
-inductive BinaryTree where
+inductive FullBinaryTree where
   | nil
-  | node (left right: BinaryTree)
+  | node (left right: FullBinaryTree)
 
-def treeToNat : BinaryTree → ℕ
+@[expose] def treeToNat : FullBinaryTree → ℕ
   | .nil => 0
   | .node left right =>
     let x := treeToNat left
@@ -422,7 +425,7 @@ private lemma unpair_lt_succ (n : ℕ) : (cantor_fast_unpair n).1 + (cantor_fast
     _ ≤ x + tri_fast (x + y) := Nat.le_add_left _ _
     _ = cantor_fast_pair (x, y) := by simp [cantor_fast_pair, tri_fast]
 
-private def natToTree (n : ℕ) : BinaryTree :=
+private def natToTree (n : ℕ) : FullBinaryTree :=
   match n with
   | 0 => .nil
   | n + 1 =>
@@ -437,7 +440,7 @@ decreasing_by
     have := unpair_lt_succ n
     linarith
 
-example : BinaryTree ≃ ℕ where
+example : FullBinaryTree ≃ ℕ where
   toFun := treeToNat
   invFun := natToTree
   left_inv t := by
@@ -460,8 +463,8 @@ example : BinaryTree ≃ ℕ where
           _ = .node left right := by simp [ihLeft, ihRight]
 
   right_inv n := by
-    induction n using Nat.strong_induction_on with
-    | h n ih =>
+    induction n using Nat.strongRecOn with
+    | ind n ih =>
         cases n with
         | zero =>
             rw [natToTree.eq_1]
