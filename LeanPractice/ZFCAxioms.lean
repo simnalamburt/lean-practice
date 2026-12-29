@@ -56,7 +56,7 @@ theorem infinity : ∃x : α, ∅ ∈ x ∧ ∀y ∈ x, y ∪ {y} ∈ x := by
     rw [succ]
     exact ZFSet.omega_succ
 
--- NOTE: 여기에서 ZFClass 를 사용하지 않고는 증명을 못하겠는데 원래 이런건지 궁금함
+-- 함수 적용 연산자 ′는 ZFClass를 반환하므로 클래스 소속 관계 ᶜ∈를 사용한다.
 open scoped ZFClass in
 theorem choice : ∀x : α, ∅ ∉ x → ∃f : α, ZFSet.IsFunc x (ZFSet.sUnion x) f ∧ ∀a ∈ x, f ′ a ᶜ∈ a := by
   intro x h
@@ -64,15 +64,32 @@ theorem choice : ∀x : α, ∅ ∉ x → ∃f : α, ZFSet.IsFunc x (ZFSet.sUnio
   intro a ha
   exact ZFSet.choice_cmem x h a ha
 
+-- ZFSet만으로도 f(a) ∈ a를 표현할 수 있다. IsFunc가 (a, b) ∈ f인 b의 유일성을 보장한다.
+theorem choice_without_classes : ∀ x : α, ∅ ∉ x →
+    ∃ f : α, ZFSet.IsFunc x (ZFSet.sUnion x) f ∧
+      ∀ a ∈ x, ∃ b ∈ a, ZFSet.pair a b ∈ f := by
+  intro x h
+  let pick (a : α) := Classical.epsilon fun b : α => b ∈ a
+  have hp : ∀ a ∈ x, pick a ∈ a := by
+    intro a ha
+    rcases ZFSet.eq_empty_or_nonempty a with rfl | hn
+    · exact (h ha).elim
+    · exact Classical.epsilon_spec hn
+  let : ZFSet.Definable₁ pick := Classical.allZFSetDefinable _
+  refine ⟨ZFSet.map pick x, ZFSet.map_isFunc.mpr ?_, ?_⟩
+  · exact fun a ha => ZFSet.mem_sUnion.mpr ⟨a, ha, hp a ha⟩
+  · exact fun a ha => ⟨pick a, hp a ha, ZFSet.mem_map.mpr ⟨a, ha, rfl⟩⟩
+
 theorem regularity : ∀x : α, x ≠ ∅ → ∃y ∈ x, x ∩ y = ∅ := ZFSet.regularity
 
-#print axioms extensionality  -- [propext, Quot.sound]
-#print axioms null_set        -- [propext, Quot.sound]
-#print axioms pairing         -- [propext, Quot.sound]
-#print axioms union           -- [propext, Quot.sound]
-#print axioms separation      -- [propext, Quot.sound]
-#print axioms replacement     -- [propext, Quot.sound]
-#print axioms powerset        -- [propext, Quot.sound]
-#print axioms infinity        -- [propext, Quot.sound]
-#print axioms choice          -- [propext, Classical.choice, Quot.sound]
-#print axioms regularity      -- [propext, Classical.choice, Quot.sound]
+#print axioms extensionality          -- [propext, Quot.sound]
+#print axioms null_set                -- [propext, Quot.sound]
+#print axioms pairing                 -- [propext, Quot.sound]
+#print axioms union                   -- [propext, Quot.sound]
+#print axioms separation              -- [propext, Quot.sound]
+#print axioms replacement             -- [propext, Quot.sound]
+#print axioms powerset                -- [propext, Quot.sound]
+#print axioms infinity                -- [propext, Quot.sound]
+#print axioms choice                  -- [propext, Classical.choice, Quot.sound]
+#print axioms choice_without_classes  -- [propext, Classical.choice, Quot.sound]
+#print axioms regularity              -- [propext, Classical.choice, Quot.sound]
