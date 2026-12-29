@@ -58,9 +58,9 @@ theorem infinity : ∃x : α, ∅ ∈ x ∧ ∀y ∈ x, y ∪ {y} ∈ x := by
 
 -- NOTE: 여기에서 ZFClass 를 사용하지 않고는 증명을 못하겠는데 원래 이런건지 궁금함
 open scoped ZFClass in
-theorem choice : ∀x : α, ∅ ∉ x → ∃f : α, ∀a ∈ x, f ′ a ᶜ∈ a := by
+theorem choice : ∀x : α, ∅ ∉ x → ∃f : α, ZFSet.IsFunc x (ZFSet.sUnion x) f ∧ ∀a ∈ x, f ′ a ᶜ∈ a := by
   intro x h
-  use ZFSet.choice x
+  refine ⟨ZFSet.choice x, ZFSet.choice_isFunc x h, ?_⟩
   intro a ha
   exact ZFSet.choice_cmem x h a ha
 
