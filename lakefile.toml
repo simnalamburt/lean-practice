@@ -4,6 +4,7 @@ defaultTargets = ["LeanPractice"]
 
 [[lean_lib]]
 name = "LeanPractice"
+globs = ["LeanPractice.+"]
 
 [[require]]
 name = "mathlib"
