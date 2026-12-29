@@ -153,7 +153,6 @@ private lemma rat_add
 : (a + b).den = a.den * b.den / (a.num * b.den + b.num * a.den).natAbs.gcd (a.den * b.den) := by
   simp [Rat.add_def, Rat.normalize]
 
--- TODO
 private lemma rat1_add_rat2_den {a b : ℚ} (ha : a.den = 1) (hb : b.den = 2) : (a + b).den = 2 := by
   have := b.reduced
   have : b.num.gcd 2 = 1 := by simp_all only; exact this
