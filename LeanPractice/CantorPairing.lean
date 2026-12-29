@@ -5,7 +5,6 @@ import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Linarith
 import Mathlib.Algebra.Group.Nat.Even
 import Mathlib.Data.Nat.Sqrt
-import Mathlib.Algebra.Order.Floor.Semiring
 
 /-
 ## Cantor pairing function
@@ -111,7 +110,7 @@ def cantor_pairing : ℕ × ℕ ≃ ℕ where
 #guard cantor_fast_pair (3, 2) = 18
 
 public def cantor_fast_unpair (z : ℕ) : ℕ × ℕ :=
-  let w := Nat.floor ((Nat.sqrt (8 * z + 1) - 1) / 2)
+  let w := (Nat.sqrt (8 * z + 1) - 1) / 2
   let x := z - (w * (w + 1)) / 2
   (x, w - x)
 
