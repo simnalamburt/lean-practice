@@ -1,4 +1,7 @@
--- Simple IO.mkRef example of 0 + 1 + 2 + ... + 99 = 4950
+-- There are multiple ways to do imperative programming in Lean.
+
+
+-- Simple IO monad example of 0 + 1 + 2 + ... + 99 = 4950
 private def ref_practice : IO Unit := do
   let sum ← IO.mkRef 0
   for i in [0:100] do
@@ -8,24 +11,60 @@ private def ref_practice : IO Unit := do
 #eval ref_practice
 
 
--- Simple ST.mkRef example of 0 + 1 + 2 + ... + 99 = 4950
-private def st_practice {σ} : ST σ Nat := do
+-- Simple ST monad example of 0 + 1 + 2 + ... + 99 = 4950
+private def st_practice (σ: Type) : ST σ Nat := do
   let sum : ST.Ref σ Nat ← ST.mkRef 0
   for i in [0:100] do
     let current ← sum.get
     sum.set (current + i)
   return ← sum.get
-#guard runST (@st_practice) = 4950
+#guard runST st_practice = 4950
 
 
--- Simple proof that uses ST.mkRef
-private def st_proof_practice {σ} : ST σ Nat := do
-  let sum : ST.Ref σ Nat ← ST.mkRef 0
-  return ← sum.get
-#guard runST @st_proof_practice = 0
+-- Simple StateM monad example of 0 + 1 + 2 + ... + 99 = 4950
+private def statem_practice : StateM Nat Nat := do
+  for i in [0:100] do
+    let current ← get
+    set (current + i)
+  get
+#guard (statem_practice.run 0).1 = 4950
 
--- ST reference primitives are opaque, so these closed examples use compiled evaluation.
-example : runST @st_proof_practice = 0 := by
+
+-- Simple Id monad example of 0 + 1 + 2 + ... + 99 = 4950
+private def id_practice : Nat := Id.run do
+  let mut sum := 0
+  for i in [0:100] do
+    sum := sum + i
+  return sum
+#guard id_practice = 4950
+
+
+-- Using the `Id` monad is essentially equivalent to defining a pure function.
+example : id_practice = 4950 := by
+  simp [id_practice]
+  rfl
+
+
+-- The same proof can be applied to functions that use the `StateM` monad.
+-- Although this example doesn't demonstrate it, the `StateM` monad also
+-- supports implicit state passing between functions, which the `Id` monad does
+-- not.
+example : statem_practice.run 0 = (4950, 4950) := by
+  simp [statem_practice]
+  rfl
+
+
+-- Unlike `Id` or `StateM` monad, some of the primitive operations of the `ST`
+-- monad are opaque. If the computation requires evaluating any of the following
+-- primitives, we can no longer prove the result by reduction alone:
+--
+-- - ST.Prim.mkRef
+-- - ST.Prim.Ref.get
+-- - ST.Prim.Ref.swap
+--
+-- Instead, we can use a tactic such as `native_decide`, which requires trusting
+-- the Lean compiler.
+example : runST st_practice = 4950 := by
   native_decide
 
 
