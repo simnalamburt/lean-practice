@@ -1,3 +1,5 @@
+module
+
 -- There are multiple ways to do imperative programming in Lean.
 
 

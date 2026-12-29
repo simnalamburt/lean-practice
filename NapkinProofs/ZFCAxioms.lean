@@ -1,9 +1,7 @@
 module
 
-public import Mathlib.SetTheory.ZFC.Basic
-public import Mathlib.SetTheory.ZFC.Class
-
-@[expose] public section
+import Mathlib.SetTheory.ZFC.Basic
+import Mathlib.SetTheory.ZFC.Class
 
 abbrev α.{u} := ZFSet.{u}
 

@@ -1,3 +1,5 @@
+module
+
 inductive LeafLabeledTree T where
 | leaf (data : T)
 | node (left right : LeafLabeledTree T)

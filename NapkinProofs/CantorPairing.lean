@@ -1,11 +1,11 @@
 module
 
-public import NapkinProofs.ArithmeticLemmas
-public import Mathlib.Algebra.Group.Nat.Even
-public import Mathlib.Data.Nat.Sqrt
-public import Mathlib.Algebra.Order.Floor.Semiring
-
-public section
+import NapkinProofs.ArithmeticLemmas
+import Mathlib.Tactic.Ring
+import Mathlib.Tactic.Linarith
+import Mathlib.Algebra.Group.Nat.Even
+import Mathlib.Data.Nat.Sqrt
+import Mathlib.Algebra.Order.Floor.Semiring
 
 /-
 ## Cantor pairing function
@@ -102,7 +102,7 @@ def cantor_pairing : ℕ × ℕ ≃ ℕ where
 /-
 ## Closed-form definition of Cantor pairing function
 -/
-@[expose] def cantor_fast_pair (xy : ℕ × ℕ) : ℕ :=
+@[expose] public def cantor_fast_pair (xy : ℕ × ℕ) : ℕ :=
   let (x, y) := xy
   let s := x + y
   x + (s * (s + 1)) / 2
@@ -110,7 +110,7 @@ def cantor_pairing : ℕ × ℕ ≃ ℕ where
 #guard cantor_fast_pair (2, 3) = 17
 #guard cantor_fast_pair (3, 2) = 18
 
-def cantor_fast_unpair (z : ℕ) : ℕ × ℕ :=
+public def cantor_fast_unpair (z : ℕ) : ℕ × ℕ :=
   let w := Nat.floor ((Nat.sqrt (8 * z + 1) - 1) / 2)
   let x := z - (w * (w + 1)) / 2
   (x, w - x)
@@ -123,7 +123,7 @@ def cantor_fast_unpair (z : ℕ) : ℕ × ℕ :=
   (0, 4), (1, 3), (2, 2), (3, 1), (4, 0)
 ]
 
-lemma cantor_fast_pair_unpair (z : ℕ) : cantor_fast_pair (cantor_fast_unpair z) = z := by
+public lemma cantor_fast_pair_unpair (z : ℕ) : cantor_fast_pair (cantor_fast_unpair z) = z := by
   simp [cantor_fast_unpair, cantor_fast_pair]
   set s : ℕ := Nat.sqrt (8 * z + 1)
   set w : ℕ := (s - 1) / 2
@@ -273,5 +273,5 @@ def cantor_fast_pairing : ℕ × ℕ ≃ ℕ where
   left_inv _ := by
     rw [← cantor_unpair_eq_cantor_fast_unpair, ← cantor_pair_eq_cantor_fast_pair, cantor_unpair_pair]
 
-lemma cantor_fast_unpair_pair (xy : ℕ × ℕ) : cantor_fast_unpair (cantor_fast_pair xy) = xy :=
+public lemma cantor_fast_unpair_pair (xy : ℕ × ℕ) : cantor_fast_unpair (cantor_fast_pair xy) = xy :=
   cantor_fast_pairing.left_inv xy

@@ -1,11 +1,9 @@
 module
 
-public import Mathlib.Basic.Real.Basic
-public import Mathlib.Order.WellFounded
-public import Mathlib.Tactic.Positivity
-public import Mathlib.Tactic.NormNum
-
-public section
+import Mathlib.Basic.Real.Basic
+import Mathlib.Order.WellFounded
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.NormNum
 
 /-
 ## Proof that `1` is not accessible w.r.t. `<` on the closed interval [0, 1]

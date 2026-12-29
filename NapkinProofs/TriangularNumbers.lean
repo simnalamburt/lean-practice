@@ -1,9 +1,8 @@
 module
 
-public import NapkinProofs.ArithmeticLemmas
-public import Mathlib.Algebra.Group.Nat.Even
-
-public section
+import NapkinProofs.ArithmeticLemmas
+import Mathlib.Tactic.Ring
+import Mathlib.Algebra.Group.Nat.Even
 
 /-
 ## Triangular numbers
@@ -35,7 +34,7 @@ private lemma tri_eq_tri_fast (n : ℕ) : tri n = tri_fast n := by
       _ = ((n + 1) * (n + 2)) / 2               := by ring_nf
       _ = tri_fast (n + 1)                      := by rw [tri_fast]
 
-theorem nat_le_tri_fast (n : ℕ) : n ≤ n * (n + 1) / 2 := by
+public theorem nat_le_tri_fast (n : ℕ) : n ≤ n * (n + 1) / 2 := by
   change n ≤ tri_fast n
   rw [← tri_eq_tri_fast]
   induction n with

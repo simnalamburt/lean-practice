@@ -1,9 +1,10 @@
 module
 
-public import NapkinProofs.CantorPairing
-public import NapkinProofs.TriangularNumbers
-
-public section
+import NapkinProofs.CantorPairing
+import NapkinProofs.TriangularNumbers
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NthRewrite
+import Mathlib.Logic.Equiv.Defs
 
 /-
 ## Binary trees are bijective to ℕ
@@ -12,7 +13,7 @@ inductive FullBinaryTree where
   | nil
   | node (left right: FullBinaryTree)
 
-@[expose] def treeToNat : FullBinaryTree → ℕ
+def treeToNat : FullBinaryTree → ℕ
   | .nil => 0
   | .node left right =>
     let x := treeToNat left

@@ -1,11 +1,9 @@
 module
 
-public import Mathlib.Data.Nat.Prime.Basic
-public import Mathlib.Data.ZMod.Basic
-public import Mathlib.Tactic.Ring
-public import Mathlib.Tactic.Linarith
-
-public section
+import Mathlib.Data.Nat.Prime.Basic
+import Mathlib.Data.ZMod.Basic
+import Mathlib.Tactic.Ring
+import Mathlib.Tactic.Linarith
 
 /-
 # Series of obvious lemmas
@@ -204,7 +202,7 @@ theorem rat_denom_le2_mul : ¬(∀ {a b : ℚ}, a.den ≤ 2 → b.den ≤ 2 → 
   have h0 : (mkRat 1 4).den = 4 := by aesop
   aesop
 
-theorem nat_div_add_of_dvd
+public theorem nat_div_add_of_dvd
   {a b c : Nat} (ha : c ∣ a) (hb : c ∣ b) (hc : 0 < c)
 : (a + b) / c = a / c + b / c := by
   rw [Nat.add_div hc]

@@ -1,3 +1,5 @@
+module
+
 -- Reference: https://leanprover-community.github.io/archive/stream/113488-general/topic/What.20is.20the.20subject.20reduction.20debate.3F.html#274338966
 
 variable {A : Type} {R : A → A → Prop} (x : A) (h : Acc R x)
@@ -25,7 +27,7 @@ example : inv h = h := rfl -- ok
 -- On Lean 4.37.1, rfl alone produces a term the kernel rejects.
 -- The first #check above succeeds, but declaring the same proof fails.
 /--
-error: (kernel) declaration type mismatch, '_example' has type
+error: (kernel) declaration type mismatch, '_private.NapkinProofs.DefinitionalEquality.0._example' has type
   ∀ {A : Type} {R : A → A → Prop} (x : A) (h : Acc R x), my_rec x (inv h) = my_rec x (inv h)
 but it is expected to have type
   ∀ {A : Type} {R : A → A → Prop} (x : A) (h : Acc R x), my_rec x (inv h) = 1
