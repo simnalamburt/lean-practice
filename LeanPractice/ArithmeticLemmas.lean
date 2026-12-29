@@ -100,7 +100,7 @@ theorem rat_odd_denom_add {a b : ℚ} (ha : ¬(2 ∣ a.den)) (hb : ¬(2 ∣ b.de
     simp_all [Rat.add_def, Rat.normalize, div_gcd_dvd (a.den * b.den) (a.num * ↑b.den + b.num * ↑a.den).natAbs]
   exact two_dvd_trans_contrapose hx hy
 
-private lemma nz_le2_is_0or1 {a : ℕ} (hnz : a ≠ 0) (hle : a ≤ 2) : a = 1 ∨ a = 2 :=
+private lemma nz_le2_is_1or2 {a : ℕ} (hnz : a ≠ 0) (hle : a ≤ 2) : a = 1 ∨ a = 2 :=
   match a with | 1 | 2 => by decide
 
 private lemma even_iff_abs_even {a : ℤ} : a % 2 = 0 ↔ a.natAbs % 2 = 0 where
@@ -164,8 +164,8 @@ private lemma rat1_add_rat2_den {a b : ℚ} (ha : a.den = 1) (hb : b.den = 2) : 
     mul_one, Nat.div_one]
 
 theorem rat_denom_le2_add {a b : ℚ} (ha : a.den ≤ 2) (hb : b.den ≤ 2) : (a + b).den ≤ 2 := by
-  have ha : a.den = 1 ∨ a.den = 2 := nz_le2_is_0or1 a.den_nz ha
-  have hb : b.den = 1 ∨ b.den = 2 := nz_le2_is_0or1 b.den_nz hb
+  have ha : a.den = 1 ∨ a.den = 2 := nz_le2_is_1or2 a.den_nz ha
+  have hb : b.den = 1 ∨ b.den = 2 := nz_le2_is_1or2 b.den_nz hb
 
   rcases ha with (ha | ha) <;> rcases hb with (hb | hb)
 
